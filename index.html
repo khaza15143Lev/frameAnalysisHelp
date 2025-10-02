@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEM Frame Analysis - Complete Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f4f4f4;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        nav {
+            background: #2d3748;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover {
+            background: #4a5568;
+        }
+        
+        .content {
+            padding: 2rem;
+        }
+        
+        section {
+            margin-bottom: 3rem;
+        }
+        
+        h2 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        h3 {
+            color: #764ba2;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+        
+        h4 {
+            color: #555;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-box {
+            background: #e6f7ff;
+            border-left: 4px solid #1890ff;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .warning-box {
+            background: #fff7e6;
+            border-left: 4px solid #fa8c16;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .success-box {
+            background: #f6ffed;
+            border-left: 4px solid #52c41a;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        code {
+            background: #f5f5f5;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+        
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+        
+        .card h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        
+        footer {
+            background: #2d3748;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏗️ FEM Frame Analysis Tool</h1>
+            <p>Complete Guide for Understanding & Modifying the Python Code</p>
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#what-it-does">What It Does</a></li>
+                <li><a href="#input-format">Input Format</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#troubleshooting">Troubleshooting</a></li>
+            </ul>
+        </nav>
+        
+        <div class="content">
+            <section id="overview">
+                <h2>📋 Overview</h2>
+                <p>This Python program wad developed with Claude.ai. It performs <strong>Finite Element Analysis (FEA)</strong> on 2D frame structures. It calculates how structures deform and what forces develop when loads are applied.</p>
+                
+              
+                <h3>Key Capabilities</h3>
+                <div class="grid">
+                    <div class="card">
+                        <h4>📊 Analyzes</h4>
+                        <ul>
+                            <li>2D frames and trusses</li>
+                            <li>Beams and columns</li>
+                            <li>Multi-story structures</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4>📈 Calculates</h4>
+                        <ul>
+                            <li>Node displacements</li>
+                            <li>Support reactions</li>
+                            <li>Internal forces (axial, shear, moment)</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4>📁 Uses Excel</h4>
+                        <ul>
+                            <li>Input via Excel spreadsheets</li>
+                            <li>Output to Excel files</li>
+                            <li>Easy data management</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="what-it-does">
+                <h2>🔍 What This Code Does</h2>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Reads Structure Data</strong> - Imports nodes, elements, supports, and loads from Excel
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Builds Stiffness Matrix</strong> - Creates mathematical model of structure stiffness
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Applies Boundary Conditions</strong> - Accounts for fixed supports and restraints
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">4</span>
+                    <strong>Solves Equations</strong> - Calculates displacements throughout the structure
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">5</span>
+                    <strong>Computes Forces</strong> - Determines internal forces and support reactions
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">6</span>
+                    <strong>Exports Results</strong> - Writes all results to organized Excel file
+                </div>
+            </section>
+            
+            <section id="input-format">
+                <h2>📝 Input Excel File Format</h2>
+                <p>The program requires an Excel file with <strong>4 sheets</strong>. Each sheet must have specific columns:</p>
+                
+                <h3>Sheet 1: Nodes</h3>
+                <p>Defines the coordinate locations of all connection points in your structure.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Node_ID</code></td>
+                            <td>Unique number for each node</td>
+                            <td>1, 2, 3, 4...</td>
+                        </tr>
+                        <tr>
+                            <td><code>X</code></td>
+                            <td>Horizontal position (meters)</td>
+                            <td>0, 4, 8</td>
+                        </tr>
+                        <tr>
+                            <td><code>Y</code></td>
+                            <td>Vertical position (meters)</td>
+                            <td>0, 3, 6</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Sheet 2: Elements</h3>
+                <p>Defines the beams/columns connecting nodes and their material properties.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Description</th>
+                            <th>Typical Values</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Element_ID</code></td>
+                            <td>Unique element number</td>
+                            <td>1, 2, 3...</td>
+                        </tr>
+                        <tr>
+                            <td><code>Node_i</code></td>
+                            <td>Starting node ID</td>
+                            <td>1</td>
+                        </tr>
+                        <tr>
+                            <td><code>Node_j</code></td>
+                            <td>Ending node ID</td>
+                            <td>2</td>
+                        </tr>
+                        <tr>
+                            <td><code>E</code></td>
+                            <td>Young's Modulus (MPa) - material stiffness</td>
+                            <td>200000 (steel)</td>
+                        </tr>
+                        <tr>
+                            <td><code>A</code></td>
+                            <td>Cross-sectional area (m²)</td>
+                            <td>0.01</td>
+                        </tr>
+                        <tr>
+                            <td><code>I</code></td>
+                            <td>Moment of inertia (m⁴) - bending stiffness</td>
+                            <td>0.0001</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="info-box">
+                    <strong>Material Reference:</strong><br>
+                    Steel: E = 200,000 MPa<br>
+                    Concrete: E = 25,000-30,000 MPa<br>
+                    Aluminum: E = 69,000 MPa
+                </div>
+                
+                <h3>Sheet 3: Supports</h3>
+                <p>Defines which nodes are fixed and in what directions.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Description</th>
+                            <th>Values</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Node_ID</code></td>
+                            <td>Node with support</td>
+                            <td>1, 2, 3...</td>
+                        </tr>
+                        <tr>
+                            <td><code>Dx</code></td>
+                            <td>Horizontal restraint</td>
+                            <td>1 = fixed, 0 = free</td>
+                        </tr>
+                        <tr>
+                            <td><code>Dy</code></td>
+                            <td>Vertical restraint</td>
+                            <td>1 = fixed, 0 = free</td>
+                        </tr>
+                        <tr>
+                            <td><code>Rz</code></td>
+                            <td>Rotational restraint</td>
+                            <td>1 = fixed, 0 = free</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="warning-box">
+                    <strong>Common Support Types:</strong><br>
+                    Fixed: Dx=1, Dy=1, Rz=1 (no movement at all)<br>
+                    Pinned: Dx=1, Dy=1, Rz=0 (can rotate but not move)<br>
+                    Roller: Dx=0, Dy=1, Rz=0 (can slide horizontally)
+                </div>
+                
+                <h3>Sheet 4: Loads</h3>
+                <p>Defines forces and moments applied to nodes.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Description</th>
+                            <th>Units</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Node_ID</code></td>
+                            <td>Node where load is applied</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td><code>Fx</code></td>
+                            <td>Horizontal force</td>
+                            <td>N (positive = right)</td>
+                        </tr>
+                        <tr>
+                            <td><code>Fy</code></td>
+                            <td>Vertical force</td>
+                            <td>N (positive = up, negative = down)</td>
+                        </tr>
+                        <tr>
+                            <td><code>Mz</code></td>
+                            <td>Moment</td>
+                            <td>N·m (positive = counterclockwise)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="how-it-works">
+                <h2>⚙️ How the Code Works</h2>
+                
+                <h3>Main Components</h3>
+                
+                <h4>1. FrameAnalysis Class</h4>
+                <p>The main class that contains all functionality. Think of it as a container holding all the tools and data.</p>
+                <pre><code>class FrameAnalysis:
+    def __init__(self):
+        self.nodes = {}      # Stores node coordinates
+        self.elements = {}   # Stores element properties
+        self.supports = {}   # Stores support conditions
+        self.loads = {}      # Stores applied loads</code></pre>
+                
+                <h4>2. Key Methods (Functions)</h4>
+                
+                <div class="card">
+                    <h4>read_excel_input(filename)</h4>
+                    <p><strong>Purpose:</strong> Reads all data from the Excel file into memory</p>
+                    <p><strong>What it does:</strong></p>
+                    <ul>
+                        <li>Opens the Excel file</li>
+                        <li>Reads each sheet into a pandas DataFrame</li>
+                        <li>Converts data to Python dictionaries</li>
+                        <li>Validates data format</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h4>get_element_stiffness_matrix(element_id)</h4>
+                    <p><strong>Purpose:</strong> Calculates stiffness matrix for one element</p>
+                    <p><strong>What it does:</strong></p>
+                    <ul>
+                        <li>Calculates element length and orientation</li>
+                        <li>Creates 6x6 local stiffness matrix</li>
+                        <li>Transforms to global coordinates</li>
+                        <li>Returns transformed matrix</li>
+                    </ul>
+                    <p><strong>Math behind it:</strong> Uses beam theory equations considering both axial and bending behavior</p>
+                </div>
+                
+                <div class="card">
+                    <h4>assemble_global_stiffness()</h4>
+                    <p><strong>Purpose:</strong> Combines all element stiffness matrices into one big matrix</p>
+                    <p><strong>What it does:</strong></p>
+                    <ul>
+                        <li>Creates empty global matrix (size: 3N x 3N where N = number of nodes)</li>
+                        <li>For each element, adds its stiffness to appropriate positions</li>
+                        <li>Accounts for element connectivity</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h4>apply_boundary_conditions()</h4>
+                    <p><strong>Purpose:</strong> Handles fixed supports</p>
+                    <p><strong>What it does:</strong></p>
+                    <ul>
+                        <li>Identifies which degrees of freedom are fixed</li>
+                        <li>Removes fixed DOFs from equations</li>
+                        <li>Creates reduced system to solve</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h4>solve()</h4>
+                    <p><strong>Purpose:</strong> Main solver - coordinates all calculations</p>
+                    <p><strong>What it does:</strong></p>
+                    <ol>
+                        <li>Assembles global stiffness matrix</li>
+                        <li>Assembles load vector</li>
+                        <li>Applies boundary conditions</li>
+                        <li>Solves: K·u = F for displacements u</li>
+                        <li>Calculates reactions: R = K·u - F</li>
+                        <li>Calculates element forces</li>
+                    </ol>
+                </div>
+                
+                <h3>The Math Explained Simply</h3>
+                <div class="info-box">
+                    <strong>Core Equation: K·u = F</strong><br><br>
+                    <strong>K</strong> = Stiffness matrix (how stiff the structure is)<br>
+                    <strong>u</strong> = Displacement vector (what we want to find)<br>
+                    <strong>F</strong> = Force vector (the loads applied)<br><br>
+                    The program solves this equation to find how much each node moves (u) when forces (F) are applied to a structure with certain stiffness (K).
+                </div>
+            </section>
+            
+            <section id="modification">
+                <h2>🔧 Modification Guide for Non-Programmers</h2>
+                
+                <h3>Common Modifications</h3>
+                
+                <h4>1. Change Input/Output File Names</h4>
+                <p>Look for the <code>main()</code> function at the bottom:</p>
+                <pre><code>def main():
+    input_file = "frame_input.xlsx"    # ← Change this
+    output_file = "frame_results.xlsx"  # ← Change this</code></pre>
+                
+                <h4>2. Modify the Sample Structure</h4>
+                <p>Find <code>create_sample_input_file()</code> function and modify the data:</p>
+                <pre><code># To add more nodes:
+ws_nodes.append([7, 12, 0])  # Node 7 at x=12, y=0
+
+# To add more elements:
+ws_elements.append([6, 6, 7, 200000, 0.01, 0.0001])
+
+# To add more loads:
+ws_loads.append([7, 0, -5000, 0])  # 5kN down at node 7</code></pre>
+                
+                <h4>3. Change Material Properties</h4>
+                <p>Modify the E, A, and I values in the Elements sheet:</p>
+                <pre><code># Current (steel):
+ws_elements.append([1, 1, 4, 200000, 0.01, 0.0001])
+
+# Change to concrete:
+ws_elements.append([1, 1, 4, 30000, 0.01, 0.0001])
+                       # E=30000 MPa for concrete ↑</code></pre>
+                
+                <h4>4. Add More Output Information</h4>
+                <p>In <code>write_results_to_excel()</code>, you can add more sheets:</p>
+                <pre><code># Add a sheet for maximum values
+ws_max = wb.create_sheet("Maximum_Values")
+ws_max.append(["Metric", "Value"])
+ws_max.append(["Max Displacement", np.max(np.abs(self.displacements))])
+ws_max.append(["Max Reaction", np.max(np.abs(self.reactions))])</code></pre>
+                
+
+                
+                <h3>Understanding Variables</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Meaning</th>
+                            <th>Where Used</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>E</code></td>
+                            <td>Young's Modulus (material stiffness)</td>
+                            <td>Element properties</td>
+                        </tr>
+                        <tr>
+                            <td><code>A</code></td>
+                            <td>Cross-sectional area</td>
+                            <td>Axial stiffness calculation</td>
+                        </tr>
+                        <tr>
+                            <td><code>I</code></td>
+                            <td>Moment of inertia</td>
+                            <td>Bending stiffness calculation</td>
+                        </tr>
+                        <tr>
+                            <td><code>L</code></td>
+                            <td>Element length</td>
+                            <td>Calculated from node coordinates</td>
+                        </tr>
+                        <tr>
+                            <td><code>cos_theta</code>, <code>sin_theta</code></td>
+                            <td>Element orientation angles</td>
+                            <td>Coordinate transformation</td>
+                        </tr>
+                        <tr>
+                            <td><code>K_global</code></td>
+                            <td>Global stiffness matrix</td>
+                            <td>Main structural equation</td>
+                        </tr>
+                        <tr>
+                            <td><code>F_global</code></td>
+                            <td>Global load vector</td>
+                            <td>Applied forces</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="troubleshooting">
+                <h2>🔧 Troubleshooting Common Issues</h2>
+                
+                <h3>Error: "Stiffness matrix is singular"</h3>
+                <div class="warning-box">
+                    <strong>Cause:</strong> Structure is not properly supported - it can move freely<br>
+                    <strong>Solution:</strong> Add more supports. At minimum, you need to prevent rigid body motion (translation in X and Y, rotation)
+                </div>
+                
+                <h3>Error: "Element has zero length"</h3>
+                <div class="warning-box">
+                    <strong>Cause:</strong> Two nodes have identical coordinates<br>
+                    <strong>Solution:</strong> Check your Nodes sheet - make sure no two nodes have the same X and Y values
+                </div>
+                
+                <h3>Error: "Error reading Excel file"</h3>
+                <div class="warning-box">
+                    <strong>Possible Causes:</strong>
+                    <ul>
+                        <li>File doesn't exist in the correct location</li>
+                        <li>Sheet names don't match exactly (case-sensitive)</li>
+                        <li>Column names are misspelled</li>
+                        <li>Missing required columns</li>
+                    </ul>
+                    <strong>Solution:</strong> Verify sheet names are exactly: "Nodes", "Elements", "Supports", "Loads"
+                </div>
+                
+                <h3>Unrealistic Results</h3>
+                <div class="warning-box">
+                    <strong>Check:</strong>
+                    <ul>
+                        <li>Unit consistency (all in meters, Newtons, Pascals)</li>
+                        <li>Material properties are reasonable</li>
+                        <li>Loads are correctly signed (negative for downward forces)</li>
+                        <li>Support conditions are appropriate</li>
+                    </ul>
+                </div>
+                
+                <h3>Program Runs But No Output File</h3>
+                <div class="warning-box">
+                    <strong>Check:</strong>
+                    <ul>
+                        <li>File permissions in the directory</li>
+                        <li>Output file isn't already open in Excel</li>
+                        <li>Sufficient disk space</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section id="requirements">
+                <h2>📦 Required Python Libraries</h2>
+                <p>To run this code, you need to install:</p>
+                <pre><code>pip install numpy pandas openpyxl</code></pre>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Library</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>numpy</code></td>
+                            <td>Matrix operations and numerical calculations</td>
+                        </tr>
+                        <tr>
+                            <td><code>pandas</code></td>
+                            <td>Reading and processing Excel data</td>
+                        </tr>
+                        <tr>
+                            <td><code>openpyxl</code></td>
+                            <td>Writing Excel files</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="running">
+                <h2>▶️ How to Run the Code</h2>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    Save the code as <code>fem1.py</code>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">2</span>
+                    Open command prompt/terminal in the same folder
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">3</span>
+                    Run: <code>python fem1.py</code>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">4</span>
+                    The program will create <code>frame_input.xlsx</code> and <code>frame_results.xlsx</code>
+                </div>
+                
+                <div class="success-box">
+                    <strong>Success!</strong> Open <code>frame_results.xlsx</code> to see:
+                    <ul>
+                        <li>Displacements sheet - how much each node moved</li>
+                        <li>Reactions sheet - support forces</li>
+                        <li>Element_Forces sheet - internal forces in each member</li>
+                        <li>Summary sheet - overall analysis statistics</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section id="glossary">
+                <h2>📚 Glossary of Terms</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Term</th>
+                            <th>Definition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Node</strong></td>
+                            <td>A point where elements connect or where loads/supports are applied</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Element</strong></td>
+                            <td>A structural member (beam, column) connecting two nodes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Degree of Freedom (DOF)</strong></td>
+                            <td>A possible direction of movement (Ux, Uy, Rotation). Each node has 3 DOFs in 2D</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stiffness Matrix</strong></td>
+                            <td>Mathematical representation of structural resistance to deformation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Displacement</strong></td>
+                            <td>How far a node moves from its original position</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Reaction</strong></td>
+                            <td>Force developed at a support to resist applied loads</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Axial Force (N)</strong></td>
+                            <td>Force along the element axis (tension/compression)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Shear Force (V)</strong></td>
+                            <td>Force perpendicular to element axis</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Moment (M)</strong></td>
+                            <td>Rotational force causing bending</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Young's Modulus (E)</strong></td>
+                            <td>Material property indicating stiffness (stress/strain ratio)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Moment of Inertia (I)</strong></td>
+                            <td>Cross-section property indicating resistance to bending</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Boundary Condition</strong></td>
+                            <td>Constraint on movement (support condition)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Global Coordinates</strong></td>
+                            <td>Overall X-Y coordinate system for the structure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Local Coordinates</strong></td>
+                            <td>Element's own coordinate system along its axis</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="examples">
+                <h2>💡 Example Structures You Can Analyze</h2>
+                
+                <h3>Example 1: Simple Beam</h3>
+                <div class="card">
+                    <h4>Description</h4>
+                    <p>A horizontal beam fixed at both ends with a downward point load in the middle</p>
+                    
+                    <h4>Nodes Sheet:</h4>
+                    <pre><code>Node_ID    X    Y
+1          0    0
+2          5    0
+3          10   0</code></pre>
+                    
+                    <h4>Elements Sheet:</h4>
+                    <pre><code>Element_ID  Node_i  Node_j  E       A     I
+1           1       2       200000  0.01  0.0001
+2           2       3       200000  0.01  0.0001</code></pre>
+                    
+                    <h4>Supports Sheet:</h4>
+                    <pre><code>Node_ID  Dx  Dy  Rz
+1        1   1   1    (Fixed)
+3        1   1   1    (Fixed)</code></pre>
+                    
+                    <h4>Loads Sheet:</h4>
+                    <pre><code>Node_ID  Fx  Fy      Mz
+2        0   -10000  0    (10 kN downward)</code></pre>
+                </div>
+                
+                <h3>Example 2: Portal Frame</h3>
+                <div class="card">
+                    <h4>Description</h4>
+                    <p>Two vertical columns with a horizontal beam on top</p>
+                    
+                    <h4>Nodes Sheet:</h4>
+                    <pre><code>Node_ID    X    Y
+1          0    0     (Base left)
+2          0    4     (Top left)
+3          6    4     (Top right)
+4          6    0     (Base right)</code></pre>
+                    
+                    <h4>Elements Sheet:</h4>
+                    <pre><code>Element_ID  Node_i  Node_j  E       A     I
+1           1       2       200000  0.01  0.0001  (Left column)
+2           2       3       200000  0.01  0.0001  (Beam)
+3           3       4       200000  0.01  0.0001  (Right column)</code></pre>
+                    
+                    <h4>Supports Sheet:</h4>
+                    <pre><code>Node_ID  Dx  Dy  Rz
+1        1   1   1    (Fixed base)
+4        1   1   1    (Fixed base)</code></pre>
+                    
+                    <h4>Loads Sheet:</h4>
+                    <pre><code>Node_ID  Fx     Fy  Mz
+2        5000   0   0    (Horizontal wind load)
+3        0      -8000  0 (Vertical load)</code></pre>
+                </div>
+                
+                <h3>Example 3: Truss Structure</h3>
+                <div class="info-box">
+                    <strong>Note:</strong> For truss analysis, set moment of inertia I to a very small value (like 0.000001) since truss members don't resist bending, only axial forces. Also set Rz=0 for all nodes to allow rotation.
+                </div>
+            </section>
+            
+              
+            <section id="validation">
+                <h2>✅ Validating Your Results</h2>
+                
+                <h3>Basic Checks</h3>
+                <div class="grid">
+                    <div class="card">
+                        <h4>1. Equilibrium Check</h4>
+                        <p>Sum of all applied loads should equal sum of all reactions:</p>
+                        <pre><code>ΣFx_loads + ΣRx = 0
+ΣFy_loads + ΣRy = 0
+ΣMz_loads + ΣMz = 0</code></pre>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>2. Displacement Check</h4>
+                        <ul>
+                            <li>Fixed supports should have zero displacement</li>
+                            <li>Displacements should be reasonable for the loads</li>
+                            <li>Check displacement directions match load directions</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>3. Force Sign Convention</h4>
+                        <ul>
+                            <li>Positive axial = tension</li>
+                            <li>Negative axial = compression</li>
+                            <li>Check forces make physical sense</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h3>Hand Calculation Comparison</h3>
+                <p>For simple cases, verify against hand calculations:</p>
+                <ul>
+                    <li><strong>Simply supported beam:</strong> Max deflection = (5wL⁴)/(384EI) for uniform load</li>
+                    <li><strong>Cantilever:</strong> Tip deflection = (PL³)/(3EI) for point load at end</li>
+                    <li><strong>Reactions:</strong> Use statics equations (ΣF=0, ΣM=0)</li>
+                </ul>
+            </section>
+            
+            <section id="best-practices">
+                <h2>📋 Best Practices</h2>
+                
+                <div class="success-box">
+                    <h4>Model Preparation</h4>
+                    <ul>
+                        <li>Use consistent units throughout (SI recommended: m, N, Pa)</li>
+                        <li>Number nodes and elements systematically</li>
+                        <li>Start with simple models and increase complexity</li>
+                        <li>Check node coordinates carefully for typos</li>
+                        <li>Ensure structure is stable with adequate supports</li>
+                    </ul>
+                </div>
+                
+                <div class="success-box">
+                    <h4>Analysis Guidelines</h4>
+                    <ul>
+                        <li>Always check equilibrium after analysis</li>
+                        <li>Verify displacements are reasonable</li>
+                        <li>Compare critical results with hand calculations</li>
+                        <li>Save input and output files with descriptive names</li>
+                        <li>Document any assumptions made</li>
+                    </ul>
+                </div>
+                
+                <div class="success-box">
+                    <h4>Error Prevention</h4>
+                    <ul>
+                        <li>Double-check support conditions</li>
+                        <li>Verify element connectivity (Node_i to Node_j)</li>
+                        <li>Check for duplicate node IDs</li>
+                        <li>Ensure all referenced nodes exist</li>
+                        <li>Validate material properties are realistic</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section id="limitations">
+                <h2>⚠️ Code Limitations</h2>
+                
+                <div class="warning-box">
+                    <h4>Current Limitations:</h4>
+                    <ul>
+                        <li><strong>2D Only:</strong> Cannot analyze 3D structures</li>
+                        <li><strong>Linear Analysis:</strong> Assumes small deformations, no geometric nonlinearity</li>
+                        <li><strong>Elastic Materials:</strong> No plasticity or material nonlinearity</li>
+                        <li><strong>Point Loads Only:</strong> Distributed loads must be converted to equivalent point loads</li>
+                        <li><strong>No Member Loads:</strong> Cannot directly apply loads along element length</li>
+                        <li><strong>Static Analysis:</strong> No dynamic or time-dependent effects</li>
+                        <li><strong>No Buckling:</strong> Does not check for column buckling</li>
+                        <li><strong>Prismatic Members:</strong> Assumes constant cross-section along element</li>
+                    </ul>
+                </div>
+                
+                <h3>When NOT to Use This Code</h3>
+                <ul>
+                    <li>Large deformations (>10% strain)</li>
+                    <li>Dynamic loads (earthquakes, vibrations)</li>
+                    <li>Nonlinear material behavior</li>
+                    <li>Stability analysis (buckling)</li>
+                    <li>3D structures or out-of-plane loads</li>
+                    <li>Time-dependent effects (creep, fatigue)</li>
+                </ul>
+            </section>
+            
+            <section id="resources">
+                <h2>📖 Additional Resources</h2>
+                
+                <h3>Learning FEA Theory</h3>
+                <ul>
+                    <li><strong>Books:</strong>
+                        <ul>
+                            <li>"A First Course in Finite Elements" by Jacob Fish</li>
+                            <li>"Finite Element Procedures" by Klaus-Jürgen Bathe</li>
+                            <li>"Introduction to Finite Element Analysis" by J.N. Reddy</li>
+                        </ul>
+                    </li>
+                    <li><strong>Online:</strong>
+                        <ul>
+                            <li>MIT OpenCourseWare: Finite Element Analysis</li>
+                            <li>YouTube: "Finite Element Method" tutorials</li>
+                            <li>Engineering Stack Exchange</li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <h3>Python Programming</h3>
+                <ul>
+                    <li>Python.org official tutorials</li>
+                    <li>NumPy documentation for matrix operations</li>
+                    <li>Pandas documentation for data handling</li>
+                </ul>
+                
+                <h3>Structural Analysis</h3>
+                <ul>
+                    <li>Hibbeler's "Structural Analysis"</li>
+                    <li>Kassimali's "Structural Analysis"</li>
+                    <li>Online structural engineering courses</li>
+                </ul>
+            </section>
+            
+            <section id="quick-reference">
+                <h2>⚡ Quick Reference Card</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h4>Running the Code</h4>
+                        <pre><code>python fem1.py</code></pre>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Required Sheets</h4>
+                        <ul>
+                            <li>Nodes</li>
+                            <li>Elements</li>
+                            <li>Supports</li>
+                            <li>Loads</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Sign Convention</h4>
+                        <ul>
+                            <li>+X = Right</li>
+                            <li>+Y = Up</li>
+                            <li>+Mz = Counterclockwise</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Support Types</h4>
+                        <pre><code>Fixed: 1,1,1
+Pin:   1,1,0
+Roller:0,1,0</code></pre>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Units (SI)</h4>
+                        <ul>
+                            <li>Length: meters (m)</li>
+                            <li>Force: Newtons (N)</li>
+                            <li>Stress: Pascals (Pa)</li>
+                            <li>E: MPa (10⁶ Pa)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Output Sheets</h4>
+                        <ul>
+                            <li>Displacements</li>
+                            <li>Reactions</li>
+                            <li>Element_Forces</li>
+                            <li>Summary</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>&copy; 2025 FEM Frame Analysis Documentation | Created for Educational Purposes</p>
+            <p>For questions or issues, refer to the troubleshooting section or consult a structural engineering professional</p>
+        </footer>
+    </div>
+</body>
+</html>
